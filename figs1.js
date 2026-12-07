@@ -288,7 +288,7 @@ var FIG1 = (function () {
     draw: function () {
       var A = cross(120, 135, 40) + hole(120, 135, 20, C.blue) +
         F.t(120, 200, '커서 = 구멍 중심', { a: 'm', size: 14, b: 1, c: C.blue });
-      var B = F.circle(265, 205, 4, { fill: C.red, c: C.red }) + F.t(272, 192, '원점 (0,0)', { size: 13, c: C.red, b: 1 }) +
+      var B = F.circle(265, 172, 4, { fill: C.red, c: C.red }) + F.t(274, 177, '원점 (0,0)', { size: 13, c: C.red, b: 1 }) +
         cross(300, 95, 26) + F.line(300, 95, 410, 150, { c: C.sub, w: 1.2, dash: '5 4' }) +
         hole(410, 150, 20, C.blue) + F.t(352, 206, '블록이 커서에서 멀리', { a: 'm', size: 14, b: 1, c: C.red });
       return two(222, '기준점 = 구멍 중심', '기준점을 안 정하면', A, B);
@@ -391,9 +391,12 @@ var FIG1 = (function () {
         F.arrow(36, 60, 65.9, 85.9, { c: C.blue, w: 1.2, head: 9 }) + F.t(32, 54, 'R5', { a: 'e', size: 16, b: 1, c: C.blue }) +
         F.path('M278.8,128.8 A30 30 0 0 0 300,180', { c: C.blue, w: 1.2 }) +
         F.t(262, 168, '135°', { a: 'e', size: 15, b: 1, c: C.blue }) +
-        F.t(340, 110, '선형 DLI · 정렬 DAL', { size: 14, c: C.sub }) +
-        F.t(340, 134, '지름 DDI · 반지름 DRA', { size: 14, c: C.sub }) +
-        F.t(340, 158, '각도 DAN', { size: 14, c: C.sub });
+        /* 단축 명령 — 한 줄에 하나씩(두 개를 한 줄에 쓰면 오른쪽이 잘렸다) */
+        F.t(345, 112, '선형 DLI', { size: 14, c: C.sub }) +
+        F.t(345, 134, '정렬 DAL', { size: 14, c: C.sub }) +
+        F.t(345, 156, '지름 DDI', { size: 14, c: C.sub }) +
+        F.t(345, 178, '반지름 DRA', { size: 14, c: C.sub }) +
+        F.t(345, 200, '각도 DAN', { size: 14, c: C.sub });
       return F.svg(480, 292, s);
     } },
 
