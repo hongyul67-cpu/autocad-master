@@ -54,10 +54,10 @@ var FIG2 = (function () {
       var L = F.poly([[40, 200], [40, 80], [200, 80]], { c: C.blue, w: 2, dash: 'center' }) +
         F.num(40, 200, '1', { r: 11 }) + F.num(40, 80, '2', { r: 11 }) + F.num(200, 80, '3', { r: 11 }) +
         F.t(120, 230, '중심을 따라 점 찍기', { size: 14, a: 'm', c: C.sub });
-      var R = F.poly([[280, 200], [280, 80], [440, 80]], { c: C.blue, w: 1.2, dash: 'center' }) +
-        F.poly([[266, 200], [266, 66], [440, 66]], { w: 2.4 }) +
-        F.poly([[294, 200], [294, 94], [440, 94]], { w: 2.4 }) +
-        F.dim(440, 66, 440, 94, '25', { off: 26, side: -1, size: 13 }) +
+      var R = F.poly([[280, 200], [280, 80], [410, 80]], { c: C.blue, w: 1.2, dash: 'center' }) +
+        F.poly([[266, 200], [266, 66], [410, 66]], { w: 2.4 }) +
+        F.poly([[294, 200], [294, 94], [410, 94]], { w: 2.4 }) +
+        F.dim(410, 66, 410, 94, '25', { off: 22, side: -1, size: 13 }) +
         F.t(360, 230, '두 줄이 한 번에 (간격 25)', { size: 14, a: 'm', c: C.sub });
       return two(250, '① ML 로 중심 경로', '② 결과 — 배관 두 줄', L + R);
     } },
@@ -301,7 +301,7 @@ var FIG2 = (function () {
   l2_laymch: { cap: 'LAYMCH 와 MA(특성 일치)는 고르는 순서가 반대',
     draw: function () {
       function row(y, name, a, b, c) {
-        return F.t(16, y - 14, name, { size: 15, b: 1, c: c }) +
+        return F.t(16, y - 20, name, { size: 15, b: 1, c: c }) +
           F.box(30, y, 170, 44, { fill: C.paper, c: c, label: a, size: 14 }) + F.num(30, y, '1', { r: 11, c: c }) +
           F.arrow(206, y + 22, 274, y + 22, { c: c, w: 2 }) +
           F.box(280, y, 170, 44, { fill: C.paper, c: c, label: b, size: 14 }) + F.num(280, y, '2', { r: 11, c: c });
@@ -327,18 +327,19 @@ var FIG2 = (function () {
       var v = ['2', '12', '4', '1'], L = F.t(70, 64, '수량', { size: 16, b: 1 }), R = F.t(330, 64, '수량', { size: 16, b: 1 });
       [[92, 100], [70, 136], [110, 172], [80, 208]].forEach(function (p, i) { L += F.t(p[0], p[1], v[i], { size: 18 }); });
       v.forEach(function (s, i) { R += F.t(372, 100 + i * 36, s, { size: 18, a: 'e', c: i ? C.blue : C.ink, b: !i }); });
-      R += F.line(375, 84, 375, 222, { c: C.blue, w: 1.2, dash: '4 3' }) + F.callout(372, 100, 420, 76, '기준', { c: C.sub });
+      R += F.line(375, 84, 375, 222, { c: C.blue, w: 1.2, dash: '4 3' }) + F.callout(384, 90, 420, 74, '기준', { c: C.sub });
       return two(240, '① 흩어진 숫자', '② TA → 기준 → 방향', L + R);
     } },
 
   l2_dimstyle: { cap: '치수의 요소 — 치수 스타일이 이 모양들을 한꺼번에 정한다 (숫자는 예시)',
     draw: function () {
-      var o = F.box(120, 140, 240, 70, { fill: C.paper, r: 0, w: 2.4 }) +
-        F.dim(120, 140, 360, 140, '120', { off: 55, size: 16, c: C.blue });
-      o += F.callout(240, 74, 330, 40, '치수 문자', { c: C.blue, b: 1 }) +
-        F.callout(130, 85, 50, 60, '화살표', { c: C.blue, b: 1 }) +
-        F.callout(200, 85, 160, 40, '치수선', { c: C.blue, b: 1, a: 'e' }) +
-        F.callout(360, 110, 420, 120, '치수 보조선', { c: C.blue, b: 1 });
+      /* 글자가 틀(480) 밖으로 나가지 않게 부품을 왼쪽으로 당겨 둔 배치(12-07 D 실클릭 검사) */
+      var o = F.box(100, 140, 200, 70, { fill: C.paper, r: 0, w: 2.4 }) +
+        F.dim(100, 140, 300, 140, '120', { off: 55, size: 16, c: C.blue });
+      o += F.callout(220, 70, 260, 36, '치수 문자', { c: C.blue, b: 1 }) +
+        F.callout(108, 85, 70, 50, '화살표', { c: C.blue, b: 1 }) +
+        F.callout(170, 85, 150, 36, '치수선', { c: C.blue, b: 1, a: 'e' }) +
+        F.callout(300, 110, 330, 130, '치수 보조선', { c: C.blue, b: 1 });
       return F.svg(480, 230, o);
     } },
 
@@ -511,20 +512,24 @@ var FIG2 = (function () {
       var x = 22, o = '';
       seg.forEach(function (e, i) {
         var w = Math.max(30, e[0].length * 12 + 14), up = i % 2 === 0;
-        o += F.box(x, 70, w, 40, { fill: i === 4 ? C.orangeL : C.blueL, c: i === 4 ? C.orange : C.blue, label: e[0], size: 16 });
+        /* 기호는 Consolas 로 — 한글 글꼴에서는 역슬래시가 ₩ 로 보인다(12-07 D 눈 검사) */
+        o += '<g font-family="Consolas,D2Coding,monospace">' + F.box(x, 70, w, 40, { fill: i === 4 ? C.orangeL : C.blueL, c: i === 4 ? C.orange : C.blue, label: e[0], size: 16 }) + '</g>';
         o += F.line(x + w / 2, 112, x + w / 2, up ? 132 : 158, { c: C.sub, w: 1 }) +
           F.t(x + w / 2, up ? 142 : 168, e[1], { size: 12, a: 'm', c: C.sub });
         x += w + 6;
       });
-      return F.svg(480, 190, F.t(16, 34, '*^C^C_CIRCLE;\\D;8;', { size: 17, b: 1 }) + o);
+      return F.svg(480, 190, '<g font-family="Consolas,D2Coding,monospace">' + F.t(16, 34, '*^C^C_CIRCLE;\\D;8;', { size: 17, b: 1 }) + '</g>' + o);
     } },
 
   l2_pgp: { cap: 'acad.pgp 한 줄 = 단축,*전체명령 — 저장한 뒤 REINIT (별칭은 예시)',
     draw: function () {
       var o = F.box(20, 40, 300, 150, { fill: C.paper, r: 4 }) + F.box(20, 40, 300, 26, { fill: C.grayL, r: 4, label: 'acad.pgp — 메모장', size: 13 }) +
         F.t(36, 88, '; 내가 만든 단축', { size: 14, c: C.green }) +
-        F.t(36, 116, 'RV,   *REVCLOUD', { size: 15 }) + F.t(36, 144, 'ISO,  *LAYISO', { size: 15 }) + F.t(36, 172, 'ON,   *LAYON', { size: 15 });
-      o += F.callout(48, 124, 120, 214, '단축', { c: C.blue, b: 1 }) + F.callout(150, 108, 360, 90, '* + 정식 명령', { c: C.blue, b: 1 });
+        F.t(36, 116, 'RV,', { size: 15, c: C.blue, b: 1 }) + F.t(96, 116, '*REVCLOUD', { size: 15 }) +
+        F.t(36, 144, 'ISO,', { size: 15, c: C.blue, b: 1 }) + F.t(96, 144, '*LAYISO', { size: 15 }) +
+        F.t(36, 172, 'ON,', { size: 15, c: C.blue, b: 1 }) + F.t(96, 172, '*LAYON', { size: 15 }) +
+        F.t(20, 212, '파란 글자 = 단축(내가 정하는 짧은 이름)', { size: 14, c: C.blue, b: 1 });
+      o += F.callout(150, 106, 360, 90, '* + 정식 명령', { c: C.blue, b: 1 });
       o += F.box(340, 130, 120, 44, { fill: C.blueL, c: C.blue, label: '저장 → REINIT', size: 14 });
       return F.svg(480, 230, o);
     } }
