@@ -306,7 +306,7 @@ var FIG1 = (function () {
       return two(232, 'SC → 기준점 → R ↵', '③ 클릭 뒤', A, B);
     } },
 
-  l1_hatch: { cap: '단면에 해치 — 재료가 잘린 곳만 ANSI31(45° 사선)로 채운다 (부싱 반단면 예)',
+  l1_hatch: { cap: '단면에 해치 — 재료가 잘린 곳만 ANSI31(45° 사선)로 채운다 (부싱 온단면 예)',
     draw: function () {
       function part(ox, hat) {
         var s = '';
