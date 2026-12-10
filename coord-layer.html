@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>좌표와 도면층으로 2차원 부품 그리기 · 컴퓨터 지원 설계</title>
+<style>:root{--accent:#1f5f74;--tint:#ecf5f7}*{box-sizing:border-box}html{scroll-padding:12px}body{margin:0;background:#f0f3f4;color:#1c2d33;font:16px/1.65 system-ui,"맑은 고딕",sans-serif}main{max-width:860px;margin:0 auto;padding:20px 16px 70px}header,section{margin:16px 0;padding:clamp(18px,4vw,34px);background:white;border:1px solid #c6d4d8;border-radius:10px}header{border-top:5px solid var(--accent)}h1,h2,h3{line-height:1.35;margin:.35em 0 .65em}header p{margin:0}a{color:var(--accent);font-weight:700}nav,.controls,.identity,.toggles{display:flex;gap:10px;flex-wrap:wrap;align-items:center}nav{margin-top:16px}nav a,button{padding:8px 13px;border:1px solid #a0b5bb;border-radius:6px;font:inherit;font-weight:650;background:#fff;color:var(--accent);cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:default}.primary{background:var(--accent);color:white}.slide{padding:18px;background:var(--tint);border-left:4px solid var(--accent);margin:14px 0}.slide p{margin:.45em 0}.prompt{font-weight:650}.case{padding:12px 17px;background:var(--tint)}.case p{margin:5px 0;line-height:1.5}.write{border-bottom:1px solid #a5b6ba;min-height:30px}.identity label{flex:1 1 90px}label{display:block;margin:12px 0;font-weight:650}.toggles label{display:flex;gap:6px;align-items:center;margin:4px 0;font-weight:600}.toggles input{width:auto;display:inline}input,textarea{display:block;width:100%;font:inherit;background:white;color:#142328;padding:7px;border:1px solid #84979c;border-radius:4px}textarea{min-height:68px}textarea.cmd{font-family:Consolas,"D2Coding",monospace;min-height:130px}.paper{display:none}.task-row p{margin:6px 0}.task-row{margin:15px 0}.status{color:var(--accent);font-weight:600}.back{display:inline-block;margin-bottom:12px}.links{font-size:.92em}[hidden]{display:none!important}svg{display:block;width:100%;height:auto;background:white;border:1px solid #d3dde0}figure{margin:8px 0;max-width:560px}figcaption{font-size:.84em;color:#3c5057}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:600px){.pair{grid-template-columns:1fr}}table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border:1px solid #9fb1b6;padding:3px 7px;text-align:left}.mono{font-family:Consolas,"D2Coding",monospace}ol.pts{margin:4px 0;padding-left:1.4em;font-family:Consolas,"D2Coding",monospace;font-size:.9em}
+@page{size:A4 portrait;margin:11mm}@media print{body,main{background:white;color:black;padding:0;margin:0;max-width:none}main>*:not(#worksheet),#worksheet button,.screen{display:none!important}#worksheet{border:0;padding:0;margin:0}h2{font-size:16pt;margin:0 0 1mm}.paper{display:block;margin:0 0 1.5mm}.case{background:white;border:1px solid #555;padding:2mm 3.5mm}.case p{font-size:9pt;line-height:1.28;margin:.8mm 0}.pair{grid-template-columns:1fr 1fr;gap:3mm}figure{margin:0}figcaption{font-size:7.5pt}table{font-size:8pt}td,th{padding:.4mm 1.5mm}.task-row{break-inside:avoid;margin:1.8mm 0}.task-row p{font-size:9pt;margin:.4mm 0;line-height:1.22}.task-row b{font-size:10pt}.write{height:6mm;min-height:0}svg{border:0;max-height:50mm;width:auto;max-width:100%;margin:0 auto}.write{height:5.5mm}}</style></head><body><main>
+<header><a class="back" href="./">오토캐드 마스터 홈</a><p>컴퓨터 지원 설계와 3차원 모델링 · 집중 수업 1~3차시 · 학기 편성 1~6주</p><h1>좌표와 도면층으로 2차원 부품 그리기</h1><p>부품의 기준 모서리를 원점으로 정하고 좌표로 윤곽과 구멍을 그린 뒤, 외형선·중심선·치수를 도면층으로 나누어 짝이 같은 도면을 재현할 수 있게 하세요.</p><nav aria-label="수업 자료"><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav><p class="links">함께 쓰는 기존 자료: <a href="./">오토캐드 마스터 수업 슬라이드(좌표 — 절대·상대·극, 도면층, LINE과 닫기)</a> · <a href="sim.html">명령행 시뮬레이터(미션 1 가스켓 · 2 L 브래킷)</a></p></header>
+
+<section id="slides"><h2>설명 슬라이드</h2>
+<article class="slide"><small>1주 · 원점 고르기</small><h3>기준 모서리를 원점으로, 점은 좌표쌍으로</h3><p>부품도에서 치수가 시작되는 모서리 두 개가 만나는 꼭짓점을 원점(0,0)으로 삼으면 모든 꼭짓점과 구멍 중심을 치수 그대로 <span class="mono">x,y</span>로 적을 수 있습니다. 오른쪽이 +x, 위쪽이 +y입니다.</p><p class="prompt">원점을 부품 가운데에 두면 왼쪽 아래 꼭짓점의 좌표는 어떤 부호가 될까요?</p></article>
+<article class="slide" hidden><small>2주 · 좌표로 선 긋기</small><h3>절대 좌표와 상대 좌표 직접 넣어 보기</h3><p><span class="mono">x,y</span>는 원점에서 잰 절대 좌표, <span class="mono">@dx,dy</span>는 바로 앞 점에서 움직인 만큼입니다. <span class="mono">C</span>는 첫 점으로 닫습니다. 아래 칸에 한 줄에 하나씩 넣고 「그려 보기」를 누르면 끝점마다 절대 좌표가 계산됩니다.</p><label>LINE 입력(가이드 판 연습)<textarea id="cmdIn" class="cmd" spellcheck="false">0,0
+@60,0
+@0,30
+@-60,0
+C</textarea></label><div class="controls"><button type="button" id="cmdRun">그려 보기</button><output id="cmdMsg" class="status"></output></div><div class="pair"><figure><svg id="cmdSvg" viewBox="0 0 330 230" role="img" aria-label="입력한 좌표로 그린 선"></svg></figure><div><b>끝점의 절대 좌표</b><ol id="cmdPts" class="pts"></ol></div></div><p class="prompt">둘째 줄을 <span class="mono">60,0</span>으로 바꾸면 그림이 달라질까요? 셋째 줄을 <span class="mono">0,30</span>으로 바꾸면요?</p></article>
+<article class="slide" hidden><small>3주 · 닫힌 윤곽</small><h3>끊어진 곳과 겹친 선 찾기</h3><p>윤곽은 마지막에 <span class="mono">C</span>로 닫아야 끝점이 정확히 만납니다. 끝점을 눈으로 맞추면 확대했을 때 틈이 남거나 선이 겹칩니다. 부호 하나를 잘못 넣으면 다음 점이 모두 엉뚱한 곳에 이어진다는 점도 확인하세요.</p><p class="prompt">한 줄의 부호가 틀렸을 때 그 뒤 상대 좌표 줄들도 모두 고쳐야 할까요?</p></article>
+<article class="slide" hidden><small>4주 · 도면층</small><h3>층을 하나씩 숨겨 잘못 놓인 선 찾기</h3><p>외형선·중심선·치수를 서로 다른 층에 두면 선 종류·굵기·색을 층이 정해 줍니다. 아래 가이드 판에서 층을 하나씩 끄고, 끈 층의 선인데 남아 있는 것을 찾아보세요.</p><div class="toggles" role="group" aria-label="도면층 켜고 끄기"><label><input type="checkbox" data-layer="out" checked>외형선 층</label><label><input type="checkbox" data-layer="ctr" checked>중심선 층</label><label><input type="checkbox" data-layer="dim" checked>치수 층</label></div><figure><svg id="layerSvg" viewBox="0 0 330 200" role="img" aria-label="가이드 판의 외형선, 중심선, 치수. 층을 켜고 끌 수 있다"></svg><figcaption id="layerCap">세 층이 모두 켜져 있습니다.</figcaption></figure><p class="prompt">중심선 층을 껐는데도 남는 선은 실제로 어느 층에 들어 있을까요?</p></article>
+<article class="slide" hidden><small>5주 · 구멍 배치</small><h3>구멍은 중심 좌표에, 거리는 좌표 차로 검산</h3><p>원은 중심을 좌표로 넣고 반지름(지름의 절반)을 줍니다. 두 구멍 중심 거리는 x 차와 y 차로 구합니다. 같은 높이면 x 차가 곧 거리이고, 구멍 중심에서 모서리까지는 모서리 좌표와의 차입니다.</p><p class="prompt">중심 좌표를 <span class="mono">x,y</span> 순서를 바꿔 넣으면 구멍은 어디로 갈까요?</p></article>
+<article class="slide" hidden><small>6주 · 짝 검산</small><h3>짝이 기준 치수로 다시 계산하기</h3><p>한 사람이 좌표 목록·명령 기록·도면층 표를 건네면, 짝은 도면 치수만 보고 꼭짓점과 구멍 위치를 다시 계산해 대조합니다. 어긋난 줄은 원래 작성자가 고치고 무엇을 고쳤는지 기록합니다.</p><p class="prompt">짝이 내 좌표가 맞는지 확인하려면 어떤 치수만 있으면 될까요?</p></article>
+<div class="controls"><button type="button" id="prev">이전 장</button><output id="position" aria-live="polite"></output><button type="button" id="next">다음 장</button></div></section>
+
+<section id="worksheet"><h2>좌표와 도면층 학습지</h2><p class="paper">컴퓨터 지원 설계 1~3차시 · 1~6주　반 ______　번호 ______　이름 ____________</p>
+<div class="case"><p><b>센서 고정판 SP-60</b>　두께 3 mm 판. 아래 모서리 80 mm, 왼쪽 모서리 50 mm, 오른쪽 모서리 35 mm, 오른쪽 위 모서리는 가로·세로 15 mm씩 비스듬히 잘림. Ø8 구멍 2개: 왼쪽 구멍은 왼쪽·아래 모서리에서 15 mm, 두 구멍은 같은 높이에 중심 간격 45 mm. 원점은 왼쪽 아래 꼭짓점.</p>
+<div class="pair"><figure><svg id="wsPart" viewBox="0 0 330 220" role="img" aria-label="센서 고정판 SP-60 부품도. 80 by 50 판의 오른쪽 위 모서리가 15 mm 잘렸고 같은 높이의 Ø8 구멍 두 개가 있다"></svg><figcaption>부품도(치수 단위 mm)</figcaption></figure><figure><svg id="wsDraft" viewBox="0 0 330 220" role="img" aria-label="신입 작업자가 명령 기록대로 그린 초안. 윤곽 위쪽이 낮게 닫히고 한 구멍이 판 위쪽 밖에 있으며 중심선 일부가 실선이다"></svg><figcaption>신입 작업자 초안(아래 기록대로 그림)</figcaption></figure></div>
+<table><thead><tr><th>신입 작업자 명령 기록</th><th>들어간 도면층</th></tr></thead><tbody><tr><td class="mono">LINE 0,0 → @80,0 → @0,35 → @-15,-15 → @-65,0 → C</td><td>외형선</td></tr><tr><td class="mono">CIRCLE 15,15 지름 8 · CIRCLE 15,60 지름 8</td><td>외형선</td></tr><tr><td>두 구멍의 가로·세로 중심선</td><td>첫째 원(15,15): 외형선 · 둘째 원: 중심선</td></tr><tr><td>치수 80 · 50 · 45</td><td>치수</td></tr></tbody></table></div>
+<div class="task-row"><b>1. 원점과 좌표 목록</b><p>원점을 왼쪽 아래 꼭짓점으로 정한 이유와 외곽 꼭짓점 5개, 구멍 중심 2개의 절대 좌표를 적으세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>2. 외곽 명령 기록 검산</b><p>LINE 기록을 한 줄씩 따라가 끝점 좌표를 적고, 틀린 줄과 고친 입력을 적으세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>3. 닫힌 윤곽 확인</b><p>초안대로 그리면 윤곽이 어떤 모양으로 닫히는지, 고친 뒤 C가 어느 점으로 닫는지 적으세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>4. 도면층 배치</b><p>윤곽·구멍·중심선·치수를 각각 어느 층에 둘지 정하고, 초안에서 잘못 놓인 요소와 옮길 층을 적으세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>5. 구멍 위치와 거리 검산</b><p>잘못 넣은 구멍 입력을 고치고, 두 구멍 중심 거리와 오른쪽 구멍에서 오른쪽·아래 모서리까지 거리를 좌표 차로 구하세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>6. 짝 검산 후 최종 수정</b><p>짝이 도면 치수만 보고 다시 계산한 결과와 내 좌표를 대조하고, 다른 작업자가 그대로 고칠 수 있게 수정 지시를 쓰세요.</p><div class="write"></div><div class="write"></div></div>
+<button id="print" type="button">빈 학습지 A4 인쇄</button></section>
+
+<section id="assignment"><h2>개인 파일 과제 · 좌표와 도면층 원본 도면</h2><p><a href="#worksheet">SP-60 부품도와 명령 기록 다시 보기</a></p>
+<form id="answer"><div class="identity"><label>반<input name="cls" maxlength="40" required></label><label>번호<input name="num" maxlength="20" required></label><label>이름<input name="student" maxlength="40" required></label></div>
+<label>원점과 좌표 목록<textarea name="origin" placeholder="원점을 왼쪽 아래 꼭짓점으로 정한 이유와 외곽 꼭짓점 5개, 구멍 중심 2개의 절대 좌표를 적으세요." maxlength="600" required></textarea></label>
+<label>외곽 명령 기록 검산<textarea name="lines" placeholder="LINE 기록을 한 줄씩 따라가 끝점 좌표를 적고, 틀린 줄과 고친 입력을 적으세요." maxlength="600" required></textarea></label>
+<label>닫힌 윤곽 확인<textarea name="closed" placeholder="초안대로 그리면 윤곽이 어떤 모양으로 닫히는지, 고친 뒤 C가 어느 점으로 닫는지 적으세요." maxlength="600" required></textarea></label>
+<label>도면층 배치<textarea name="layers" placeholder="윤곽·구멍·중심선·치수를 각각 어느 층에 둘지 정하고, 초안에서 잘못 놓인 요소와 옮길 층을 적으세요." maxlength="600" required></textarea></label>
+<label>구멍 위치와 거리 검산<textarea name="holes" placeholder="잘못 넣은 구멍 입력을 고치고, 두 구멍 중심 거리와 오른쪽 구멍에서 오른쪽·아래 모서리까지 거리를 좌표 차로 구하세요." maxlength="600" required></textarea></label>
+<label>짝 검산 후 최종 수정<textarea name="partner" placeholder="짝이 도면 치수만 보고 다시 계산한 결과와 내 좌표를 대조하고, 다른 작업자가 그대로 고칠 수 있게 수정 지시를 쓰세요." maxlength="700" required></textarea></label>
+<button class="primary" type="submit">답안 파일 내려받기</button><p role="status" id="status" class="status"></p><p>내려받은 답안 파일 한 개를 선생님이 안내한 곳에 제출하세요.</p></form>
+<p><a href="sim.html">명령행 시뮬레이터에서 직접 그려 보기</a></p></section></main>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.append(e);return e;}
+/* 좌표판: 도면 좌표(mm) → 그림 좌표. 범위 xr×yr mm */
+function board(svg,xr,yr,grid=true){
+  svg.replaceChildren();
+  const vb=svg.viewBox.baseVal,m=30,s=Math.min((vb.width-m-14)/xr,(vb.height-m-12)/yr);
+  const P=(x,y)=>[m+x*s,vb.height-m+ -y*s+6];
+  if(grid){
+    for(let x=0;x<=xr;x+=10){const [a,b]=P(x,0),[,c]=P(x,yr);el('path',{d:`M${a} ${b}V${c}`,stroke:'#e3ebed','stroke-width':1},svg);if(x%20===0)el('text',{x:a,y:b+14,'font-size':9,fill:'#6b7f85','text-anchor':'middle'},svg,x);}
+    for(let y=0;y<=yr;y+=10){const [a,b]=P(0,y),[c]=P(xr,y);el('path',{d:`M${a} ${b}H${c}`,stroke:'#e3ebed','stroke-width':1},svg);if(y%20===0)el('text',{x:a-6,y:b+3,'font-size':9,fill:'#6b7f85','text-anchor':'end'},svg,y);}
+  }
+  const [ox,oy]=P(0,0);
+  el('path',{d:`M${ox} ${oy}h18M${ox} ${oy}v-18`,stroke:'#b2452c','stroke-width':1.6,fill:'none'},svg);
+  el('text',{x:ox+3,y:oy+24,'font-size':9,fill:'#b2452c'},svg,'0,0');
+  return {P,s};
+}
+const LAY={out:{stroke:'#1b2a30',w:2.4,dash:''},ctr:{stroke:'#c0392b',w:1,dash:'10 3 2 3'},dim:{stroke:'#23864d',w:1,dash:''}};
+function path(svg,b,pts,layer,closed,extra={}){
+  const d=pts.map(([x,y],i)=>(i?'L':'M')+b.P(x,y).join(' ')).join('')+(closed?'Z':'');
+  const L=LAY[layer];return el('path',{d,stroke:L.stroke,'stroke-width':L.w,'stroke-dasharray':L.dash,fill:'none',...extra},svg);
+}
+function circle(svg,b,x,y,r,layer,extra={}){const [cx,cy]=b.P(x,y),L=LAY[layer];return el('circle',{cx,cy,r:r*b.s,stroke:L.stroke,'stroke-width':L.w,fill:'none',...extra},svg);}
+function centers(svg,b,x,y,r,layer,extra={}){const e=r+4;return path(svg,b,[[x-e,y],[x+e,y]],layer,false,extra),path(svg,b,[[x,y-e],[x,y+e]],layer,false,extra);}
+function dim(svg,b,x0,y0,x1,y1,text,off){
+  const g=el('g',{'data-layer':'dim'},svg);
+  const horiz=y0===y1;const [a,c]=[b.P(x0,y0),b.P(x1,y1)];
+  if(horiz){const y=a[1]+off;el('path',{d:`M${a[0]} ${a[1]}V${y}M${c[0]} ${c[1]}V${y}M${a[0]} ${y}H${c[0]}`,stroke:LAY.dim.stroke,'stroke-width':1,fill:'none'},g);el('text',{x:(a[0]+c[0])/2,y:y-3,'font-size':10,fill:LAY.dim.stroke,'text-anchor':'middle'},g,text);}
+  else{const x=a[0]+off;el('path',{d:`M${a[0]} ${a[1]}H${x}M${c[0]} ${c[1]}H${x}M${x} ${a[1]}V${c[1]}`,stroke:LAY.dim.stroke,'stroke-width':1,fill:'none'},g);el('text',{x:x-4,y:(a[1]+c[1])/2+3,'font-size':10,fill:LAY.dim.stroke,'text-anchor':'end'},g,text);}
+  return g;
+}
+/* 슬라이드 2 · 좌표 입력 */
+function parse(text){
+  const pts=[];let closed=false;
+  for(const raw of text.split(/\n/)){
+    const line=raw.trim().replace(/\s+/g,'');if(!line)continue;
+    if(/^c$/i.test(line)){closed=true;break;}
+    const m=line.match(/^(@?)(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+    if(!m)throw Error('읽을 수 없는 줄: '+raw.trim());
+    let x=+m[2],y=+m[3];
+    if(m[1]){if(!pts.length)throw Error('첫 점은 @ 없이 절대 좌표로 넣으세요.');const [px,py]=pts[pts.length-1];x+=px;y+=py;}
+    pts.push([x,y]);
+  }
+  return {pts,closed};
+}
+function runCmd(){
+  const svg=document.querySelector('#cmdSvg'),list=document.querySelector('#cmdPts'),msg=document.querySelector('#cmdMsg');
+  list.replaceChildren();
+  try{
+    const {pts,closed}=parse(document.querySelector('#cmdIn').value);
+    const b=board(svg,90,60);
+    if(pts.length)path(svg,b,pts,'out',closed);
+    pts.forEach(([x,y],i)=>{const li=document.createElement('li');li.textContent=x+','+y;list.append(li);const [cx,cy]=b.P(x,y);el('circle',{cx,cy,r:3,fill:'#1f5f74'},svg);});
+    msg.textContent=pts.length+'개 점'+(closed?' · C로 첫 점에 닫음':' · 아직 닫지 않음');
+  }catch(err){board(svg,90,60);msg.textContent=err.message;}
+}
+document.querySelector('#cmdRun').onclick=runCmd;runCmd();
+/* 슬라이드 4 · 도면층 */
+function drawLayers(){
+  const svg=document.querySelector('#layerSvg');const b=board(svg,70,40,false);
+  const g=k=>el('g',{'data-layer':k},svg);
+  const out=g('out'),ctr=g('ctr');
+  path(out,b,[[0,0],[60,0],[60,30],[0,30]],'out',true);
+  circle(out,b,20,15,5,'out');circle(out,b,45,15,5,'out');
+  centers(ctr,b,45,15,5,'ctr');
+  centers(out,b,20,15,5,'out',{'stroke-width':1}); /* 실수: 외형선 층에 들어간 중심선 */
+  dim(svg,b,0,0,60,0,'60',22);dim(svg,b,20,15,45,15,'25',-34);
+  const on={};document.querySelectorAll('[data-layer]').forEach(c=>{if(c.tagName==='INPUT')on[c.dataset.layer]=c.checked;});
+  svg.querySelectorAll('g[data-layer]').forEach(n=>n.style.display=on[n.dataset.layer]?'':'none');
+  const offs=Object.keys(on).filter(k=>!on[k]).map(k=>({out:'외형선',ctr:'중심선',dim:'치수'}[k]));
+  document.querySelector('#layerCap').textContent=offs.length?offs.join('·')+' 층을 껐습니다. 남은 선의 층을 확인하세요.':'세 층이 모두 켜져 있습니다.';
+}
+document.querySelectorAll('input[data-layer]').forEach(c=>c.onchange=drawLayers);drawLayers();
+/* 학습지 · SP-60 부품도와 초안 */
+const OUTLINE=[[0,0],[80,0],[80,35],[65,50],[0,50]];
+(function(){
+  const svg=document.querySelector('#wsPart'),b=board(svg,90,62,false);
+  path(svg,b,OUTLINE,'out',true);
+  for(const x of [15,60]){circle(svg,b,x,15,4,'out');centers(svg,b,x,15,4,'ctr');}
+  dim(svg,b,0,0,80,0,'80',20);dim(svg,b,0,0,0,50,'50',-12);dim(svg,b,15,15,60,15,'45',-30);
+  dim(svg,b,80,0,80,35,'35',16);
+  const [a,c]=[b.P(65,50),b.P(80,50)];el('path',{d:`M${a[0]} ${a[1]-6}H${c[0]}`,stroke:LAY.dim.stroke,'stroke-width':1},svg);el('text',{x:(a[0]+c[0])/2,y:a[1]-9,'font-size':10,fill:LAY.dim.stroke,'text-anchor':'middle'},svg,'15');
+  const [hx,hy]=b.P(60,15);el('text',{x:hx+6,y:hy-8,'font-size':10,fill:'#1b2a30'},svg,'2×Ø8');
+})();
+(function(){
+  const svg=document.querySelector('#wsDraft'),b=board(svg,90,62);
+  const {pts}=parse('0,0\n@80,0\n@0,35\n@-15,-15\n@-65,0');
+  path(svg,b,pts,'out',true);
+  circle(svg,b,15,15,4,'out');circle(svg,b,15,60,4,'out');
+  centers(svg,b,15,15,4,'out',{'stroke-width':1});centers(svg,b,15,60,4,'ctr');
+})();
+/* 슬라이드 넘김 · 인쇄 · 과제 */
+const slides=Array.from(document.querySelectorAll('#slides article'));
+const prev=document.querySelector('#prev'),next=document.querySelector('#next');
+let current=0;
+function showSlide(index){current=index;slides.forEach((s,i)=>s.hidden=i!==index);document.querySelector('#position').textContent=(index+1)+' / '+slides.length;prev.disabled=index===0;next.disabled=index===slides.length-1;}
+prev.onclick=()=>showSlide(current-1);next.onclick=()=>showSlide(current+1);showSlide(0);
+document.querySelector('#print').onclick=()=>window.print();
+const form=document.querySelector('#answer');
+form.addEventListener('input',e=>e.target.setCustomValidity(''));
+let previous='',id='';
+form.onsubmit=e=>{
+  e.preventDefault();
+  for(const field of form.querySelectorAll('[required]')){
+    if(!field.value.trim()){field.setCustomValidity('내용을 입력하세요.');field.reportValidity();return;}
+  }
+  const read=k=>form.elements.namedItem(k).value.trim();
+  const answers=Array.from(form.querySelectorAll('textarea'),field=>field.labels[0].textContent+' · '+field.value.trim());
+  const content={type:'practice-answer-v1',tool:'coordlayer',cls:read('cls'),num:read('num'),name:read('student'),task:'컴퓨터 지원 설계 1~3차시 · 좌표와 도면층 원본 도면',answers};
+  const signature=JSON.stringify(content);
+  if(signature!==previous){id=crypto.randomUUID();previous=signature;}
+  const url=URL.createObjectURL(new Blob([JSON.stringify({...content,id},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;
+  a.download=([content.cls,content.num,content.name,'좌표와 도면층'].join('_')).replace(/[<>:"/\\|?*]/g,'_')+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  document.querySelector('#status').textContent='답안 파일을 내려받았습니다. 제출할 곳에 전달하세요.';
+};
+</script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
+</body></html>
