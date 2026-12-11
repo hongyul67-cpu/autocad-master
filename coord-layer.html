@@ -18,7 +18,24 @@
 #worksheet .task-row:nth-of-type(n+4)::after{content:"";display:block;height:10mm;border-bottom:1px solid #697579}
 #worksheet .task-row:nth-of-type(4)::before{display:block;content:"기준과 수정 기록　　반 ______　번호 ______　이름 __________";font-size:12pt;font-weight:700;border-bottom:2px solid #333;margin-bottom:5mm;padding-bottom:2mm}
 #worksheet .case svg text{font-size:13px}#worksheet .model svg text{font-size:11px}
-}@media print{#worksheet .pair{display:grid;grid-template-columns:1.15fr 1fr}#worksheet .case svg{width:100%}}</style></head><body><main>
+}@media print{#worksheet .pair{display:grid;grid-template-columns:1.15fr 1fr}#worksheet .case svg{width:100%}}</style><style>
+#cadCompanion{border-top:4px solid #196777}#cadCompanion [hidden]{display:none!important}
+#cadCompanion h3{font-size:1.25em;line-height:1.45;letter-spacing:-.025em;margin:0 0 .6em}
+#cadCompanion p{margin:.65em 0}#cadCompanion .hd-cap{font-weight:650}
+#cadCompanion .cad-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:.6em 0 1em}
+#cadCompanion a,#cadCompanion button{border:1px solid #a5c4cb;background:#fff;color:#134d61;border-radius:9px;display:inline-flex;align-items:center;min-height:44px;padding:.5em .8em;text-decoration:none;line-height:1.45;font-weight:650;box-sizing:border-box;cursor:pointer}
+#cadCompanion a:first-child,#cadCompanion button[aria-pressed=true]{background:#134d61;color:white;border-color:#134d61}
+#cadCompanion button:disabled{cursor:default;opacity:.85}
+#cadCompanion th,#cadCompanion td{padding:.55em .7em;border:1px solid #bbcbce;line-height:1.55;text-align:left;vertical-align:middle;font-size:1em;word-break:keep-all;overflow-wrap:anywhere}
+#cadCompanion th{background:#eaf2f4;color:#193b43}#cadCompanion table{width:100%;border-collapse:collapse;table-layout:auto;margin-bottom:1.1em}
+#cadCompanion .cad-test{background:#eef6f6;border-radius:10px;padding:1em;margin-top:1em;scroll-margin-top:100px}
+#cadCompanion .cad-demo{margin:1em 0 0;border-left:4px solid #22627b;padding-left:.9em}
+#cadCompanion .cad-label{display:block;font-size:.9em;color:#205863;font-weight:bold}
+.cad-guide{border-left:4px solid #397582;padding:10px 15px;background:#f2f7f7;line-height:1.7}
+.cad-guide a{display:inline-block;margin:.15rem .4rem .15rem 0}
+@media(max-width:620px){#cadCompanion th,#cadCompanion td{font-size:14px;padding:.35rem .25rem}#cadCompanion th:first-child{min-width:3.1em}#cadCompanion .cad-demo{padding-left:.5em}#cadCompanion table{overflow-wrap:anywhere}}
+@media print{#cadCompanion,.cad-guide{display:none!important}}
+</style></head><body><main>
 <header><a class="back" href="./">오토캐드 마스터 홈</a><p>컴퓨터 지원 설계와 3차원 모델링 · 집중 수업 1~3차시 · 학기 편성 1~6주</p><h1>좌표와 도면층으로 2차원 부품 그리기</h1><p>부품의 기준 모서리를 원점으로 정하고 좌표로 윤곽과 구멍을 그린 뒤, 외형선·중심선·치수를 도면층으로 나누어 짝이 같은 도면을 재현할 수 있게 하세요.</p><nav aria-label="수업 자료"><a href="#slides">설명 슬라이드</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav><p class="links">함께 쓰는 기존 자료: <a href="./">오토캐드 마스터 수업 슬라이드(좌표 — 절대·상대·극, 도면층, LINE과 닫기)</a> · <a href="sim.html">명령행 시뮬레이터(미션 1 가스켓 · 2 L 브래킷)</a></p></header>
 
 <section id="slides"><h2>설명 슬라이드</h2>
@@ -32,9 +49,62 @@ C</textarea></label><div class="controls"><button type="button" id="cmdRun">그�
 <article class="slide" hidden><small>4주 · 도면층</small><h3>층을 하나씩 숨겨 잘못 놓인 선 찾기</h3><p>외형선·중심선·치수를 서로 다른 층에 두면 선 종류·굵기·색을 층이 정해 줍니다. 아래 가이드 판에서 층을 하나씩 끄고, 끈 층의 선인데 남아 있는 것을 찾아보세요.</p><div class="toggles" role="group" aria-label="도면층 켜고 끄기"><label><input type="checkbox" data-layer="out" checked>외형선 층</label><label><input type="checkbox" data-layer="ctr" checked>중심선 층</label><label><input type="checkbox" data-layer="dim" checked>치수 층</label></div><figure><svg id="layerSvg" viewBox="0 0 330 200" role="img" aria-label="가이드 판의 외형선, 중심선, 치수. 층을 켜고 끌 수 있다"></svg><figcaption id="layerCap">세 층이 모두 켜져 있습니다.</figcaption></figure><p class="prompt">중심선 층을 껐는데도 남는 선은 실제로 어느 층에 들어 있을까요?</p></article>
 <article class="slide" hidden><small>5주 · 구멍 배치</small><h3>구멍은 중심 좌표에, 거리는 좌표 차로 검산</h3><p>원은 중심을 좌표로 넣고 반지름(지름의 절반)을 줍니다. 두 구멍 중심 거리는 x 차와 y 차로 구합니다. 같은 높이면 x 차가 곧 거리이고, 구멍 중심에서 모서리까지는 모서리 좌표와의 차입니다.</p><p class="prompt">중심 좌표를 <span class="mono">x,y</span> 순서를 바꿔 넣으면 구멍은 어디로 갈까요?</p></article>
 <article class="slide" hidden><small>6주 · 짝 검산</small><h3>짝이 기준 치수로 다시 계산하기</h3><p>한 사람이 좌표 목록·명령 기록·도면층 표를 건네면, 짝은 도면 치수만 보고 꼭짓점과 구멍 위치를 다시 계산해 대조합니다. 어긋난 줄은 원래 작성자가 고치고 무엇을 고쳤는지 기록합니다.</p><p class="prompt">짝이 내 좌표가 맞는지 확인하려면 어떤 치수만 있으면 될까요?</p></article>
-<div class="controls"><button type="button" id="prev">이전 장</button><output id="position" aria-live="polite"></output><button type="button" id="next">다음 장</button></div></section>
+<div class="controls"><button type="button" id="prev">이전 장</button><output id="position" aria-live="polite"></output><button type="button" id="next">다음 장</button></div></section><section id="cadCompanion" aria-label="유인물과 확인 연습"><div id="cad-w1">
+<span class="cad-label">모듈 1 · 1주 · 1~2차시</span>
+<h3>원점과 좌표 목록</h3>
+<div class="cad-buttons"><a href="handout/w01.html">1주 유인물</a><a download href="files/SP-60-start.dxf">SP-60 시작 도면 받기</a><a href="handout/m1-plus.html">보충지 1</a><a href="#quick-1">1주 연습</a></div>
+<p>새 이름으로 사본을 저장하세요. 도면 한 단위는 1 mm입니다. GUIDE의 왼쪽 아래 십자가 원점입니다. OUTLINE에 윤곽과 원, CENTER에 중심선, DIM에 치수를 두고 GUIDE를 꺼서 확인하세요.</p><p><a href="https://hongyul67-cpu.github.io/autocad-master/index.html?board=9">전자칠판 9장 열기</a> 좌표 — 절대 · 상대 · 극</p>
+<p class="hd-cap">자료 1 · SP-60 부품도 읽기 · 오른쪽이 +x, 위쪽이 +y입니다. 단위 mm</p><table><thead><tr><th>기준</th><th>확인한 치수</th><th>시작 위치</th></tr></thead><tbody><tr><th>외곽</th><td>가로 80, 높이 50</td><td>왼쪽 아래 A에서 오른쪽으로</td></tr><tr><th>오른쪽 위</th><td>가로 15, 세로 15를 비스듬히 자름</td><td>오른쪽 변의 위 끝 C에서 윗변 D까지</td></tr><tr><th>구멍 P·Q</th><td>지름 8, 같은 높이, 중심 간격 45</td><td>P는 왼쪽과 아래에서 각각 15</td></tr></tbody></table>
+<div class="cad-demo"><b>함께 시범 보기 · 유인물 4번</b><p>다른 판에서 원 중심의 좌표는 어떻게 읽나요?</p><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>왼쪽에서 12, 아래에서 9</th><td>가로부터 읽고 세로를 뒤에 쓴다</td><td>(12,9)</td></tr></tbody></table><p><b>짝에게 묻기</b>　가로 거리 45는 왼쪽 모서리부터인가요, 첫 구멍부터인가요?</p></div>
+<div class="cad-test" id="quick-1" data-week="1"><b>1주 확인 연습</b><p>같은 구멍을 왼쪽에서 24, 아래에서 16으로 쟀습니다. 왼쪽 아래 원점의 좌표는?</p><div class="cad-buttons"><button type="button">(24,16)</button><button type="button">(16,24)</button></div><p role="status" aria-live="polite"></p></div>
+<p>유인물 7번을 파일 과제 1번 원점과 좌표 목록에 옮기세요. 유인물을 모아 두세요.</p><div class="cad-buttons"><a href="#assignment">파일 과제</a><a href="#slides">설명으로</a></div></div>
+<div id="cad-w2" hidden>
+<span class="cad-label">모듈 1 · 2주 · 3~4차시</span>
+<h3>기준 선분 도면 파일</h3>
+<div class="cad-buttons"><a href="handout/w02.html">2주 유인물</a><a download href="files/SP-60-start.dxf">SP-60 시작 도면 받기</a><a href="handout/m1-plus.html">보충지 1</a><a href="#quick-2">2주 연습</a></div>
+<p>새 이름으로 사본을 저장하세요. 도면 한 단위는 1 mm입니다. GUIDE의 왼쪽 아래 십자가 원점입니다. OUTLINE에 윤곽과 원, CENTER에 중심선, DIM에 치수를 두고 GUIDE를 꺼서 확인하세요.</p><p><a href="https://hongyul67-cpu.github.io/autocad-master/index.html?board=12">전자칠판 12장 열기</a> LINE 과 닫기 · 객체 스냅</p>
+<p class="hd-cap">자료 2 · SP-60 명령 기록 · A(0,0), 목표 D는 오른쪽에서 15, 아래에서 50 mm</p><table><thead><tr><th>구간</th><th>신입 작업자 입력</th><th>도면이 요구한 방향</th></tr></thead><tbody><tr><th>A→B</th><td>@80,0</td><td>오른쪽으로 80</td></tr><tr><th>B→C</th><td>@0,35</td><td>위로 35</td></tr><tr><th>C→D</th><td>@-15,-15</td><td>왼쪽 15, 위 15</td></tr><tr><th>D→E</th><td>@-65,0</td><td>왼쪽 65</td></tr></tbody></table>
+<div class="cad-demo"><b>함께 시범 보기 · 유인물 4번</b><p>다른 판에서 상대 좌표의 끝점을 어떻게 검산하나요?</p><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>(40,12)에서 @-6,9</th><td>각 좌표에 이동량을 더한다</td><td>(40−6,12+9)=(34,21)</td></tr></tbody></table><p><b>짝에게 묻기</b>　명령 앞의 @를 빼면 같은 점을 기준으로 이동할까요? 동적 입력을 끈 명령행에서 확인하세요.</p></div>
+<div class="cad-test" id="quick-2" data-week="2"><b>2주 확인 연습</b><p>(32,8)에서 @-7,3으로 이동한 끝점은?</p><div class="cad-buttons"><button type="button">(25,5)</button><button type="button">(25,11)</button></div><p role="status" aria-live="polite"></p></div>
+<p>유인물 7번을 파일 과제 2번 외곽 명령 기록 검산에 옮기세요. 유인물을 모아 두세요.</p><div class="cad-buttons"><a href="#assignment">파일 과제</a><a href="#slides">설명으로</a></div></div>
+<div id="cad-w3" hidden>
+<span class="cad-label">모듈 1 · 3주 · 5~6차시</span>
+<h3>윤곽 검토 파일</h3>
+<div class="cad-buttons"><a href="handout/w03.html">3주 유인물</a><a download href="files/SP-60-start.dxf">SP-60 시작 도면 받기</a><a href="handout/m1-plus.html">보충지 1</a><a href="#quick-3">3주 연습</a></div>
+<p>새 이름으로 사본을 저장하세요. 도면 한 단위는 1 mm입니다. GUIDE의 왼쪽 아래 십자가 원점입니다. OUTLINE에 윤곽과 원, CENTER에 중심선, DIM에 치수를 두고 GUIDE를 꺼서 확인하세요.</p><p><a href="https://hongyul67-cpu.github.io/autocad-master/index.html?board=23">전자칠판 23장 열기</a> 폴리선 · 분해 · 결합</p>
+<p class="hd-cap">자료 3 · SP-60 윤곽 점검 · 마지막 선을 그리기 전입니다. C는 LINE의 닫기 옵션입니다</p><table><thead><tr><th>기록</th><th>윗변 양 끝점</th><th>시작점과 끝 처리</th></tr></thead><tbody><tr><th>초안</th><td>(65,20) → (0,20)</td><td>시작 (0,0), C 입력</td></tr><tr><th>수정본</th><td>(65,50) → (0,50)</td><td>시작 (0,0), C 입력</td></tr><tr><th>확인용 사본</th><td>(65,50) → (0,50)</td><td>시작 (0,0), (0,0.2)에서 종료</td></tr></tbody></table>
+<div class="cad-demo"><b>함께 시범 보기 · 유인물 4번</b><p>수직선의 남은 틈을 어떻게 재나요?</p><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>(5,2)와 (5,2.4)</th><td>같은 x를 확인하고 큰 y에서 작은 y를 뺀다</td><td>2.4−2=0.4 mm</td></tr></tbody></table><p><b>짝에게 묻기</b>　시작점으로 돌아왔다는 사실만으로 도면 치수까지 맞았다고 할 수 있나요?</p></div>
+<div class="cad-test" id="quick-3" data-week="3"><b>3주 확인 연습</b><p>닫힌 윤곽에서 선 하나를 옮기자 같은 선이 남았습니다. 먼저 볼 곳은?</p><div class="cad-buttons"><button type="button">도면 용지 크기</button><button type="button">겹친 선</button></div><p role="status" aria-live="polite"></p></div>
+<p>유인물 7번을 파일 과제 3번 닫힌 윤곽 확인에 옮기세요. 유인물을 모아 두세요.</p><div class="cad-buttons"><a href="#assignment">파일 과제</a><a href="#slides">설명으로</a></div></div>
+<div id="cad-w4" hidden>
+<span class="cad-label">모듈 1 · 4주 · 7~8차시</span>
+<h3>도면층 구분 파일</h3>
+<div class="cad-buttons"><a href="handout/w04.html">4주 유인물</a><a download href="files/SP-60-start.dxf">SP-60 시작 도면 받기</a><a href="handout/m1-plus.html">보충지 1</a><a href="#quick-4">4주 연습</a></div>
+<p>새 이름으로 사본을 저장하세요. 도면 한 단위는 1 mm입니다. GUIDE의 왼쪽 아래 십자가 원점입니다. OUTLINE에 윤곽과 원, CENTER에 중심선, DIM에 치수를 두고 GUIDE를 꺼서 확인하세요.</p><p><a href="https://hongyul67-cpu.github.io/autocad-master/index.html?board=39">전자칠판 39장 열기</a> 기계 부품도의 도면층 — 처음부터 정해 두기</p>
+<p class="hd-cap">자료 4 · SP-60 도면층 검사 · 층 이름은 외형선·중심선·치수입니다</p><table><thead><tr><th>대상</th><th>가공 도면에서의 역할</th><th>작업자 초안의 층</th></tr></thead><tbody><tr><th>윤곽과 두 원</th><td>가공할 경계</td><td>외형선</td></tr><tr><th>P의 십자 두 선</th><td>왼쪽 구멍 중심 표시</td><td>외형선</td></tr><tr><th>Q의 십자 두 선</th><td>오른쪽 구멍 중심 표시</td><td>중심선</td></tr><tr><th>80·50·45</th><td>크기와 간격</td><td>치수</td></tr></tbody></table>
+<div class="cad-demo"><b>함께 시범 보기 · 유인물 4번</b><p>다른 도면의 숫자가 외형선과 함께 사라지면 어떻게 확인하나요?</p><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>길이 숫자 32도 사라짐</th><td>숫자를 선택하고 특성에서 도면층 조회</td><td>치수 층으로 옮긴 뒤 재확인</td></tr></tbody></table><p><b>짝에게 묻기</b>　원을 숨기고 싶을 때와 원의 중심 표시를 숨기고 싶을 때 같은 층을 꺼도 될까요?</p></div>
+<div class="cad-test" id="quick-4" data-week="4"><b>4주 확인 연습</b><p>치수 층을 껐더니 원 하나도 사라졌습니다. 먼저 무엇을 하나요?</p><div class="cad-buttons"><button type="button">같은 자리에 새 원 그리기</button><button type="button">층을 켜고 해당 원의 도면층 조회</button></div><p role="status" aria-live="polite"></p></div>
+<p>유인물 7번을 파일 과제 4번 도면층 배치에 옮기세요. 유인물을 모아 두세요.</p><div class="cad-buttons"><a href="#assignment">파일 과제</a><a href="#slides">설명으로</a></div></div>
+<div id="cad-w5" hidden>
+<span class="cad-label">모듈 1 · 5주 · 9~10차시</span>
+<h3>구멍 배치 확인표</h3>
+<div class="cad-buttons"><a href="handout/w05.html">5주 유인물</a><a download href="files/SP-60-start.dxf">SP-60 시작 도면 받기</a><a href="handout/m1-plus.html">보충지 1</a><a href="#quick-5">5주 연습</a></div>
+<p>새 이름으로 사본을 저장하세요. 도면 한 단위는 1 mm입니다. GUIDE의 왼쪽 아래 십자가 원점입니다. OUTLINE에 윤곽과 원, CENTER에 중심선, DIM에 치수를 두고 GUIDE를 꺼서 확인하세요.</p><p><a href="https://hongyul67-cpu.github.io/autocad-master/index.html?board=22">전자칠판 22장 열기</a> 재기 · 그리기 순서</p>
+<p class="hd-cap">자료 5 · SP-60 구멍 배치 · mm. 이번에는 모서리에서 구멍 중심까지 잽니다</p><table><thead><tr><th>항목</th><th>기준</th><th>현재 입력</th></tr></thead><tbody><tr><th>판</th><td>가로 80, 최대 높이 50</td><td>원점은 왼쪽 아래</td></tr><tr><th>P</th><td>왼쪽 15, 아래 15, 지름 8</td><td>CIRCLE 15,15</td></tr><tr><th>Q</th><td>P 오른쪽 45, P와 같은 높이, 지름 8</td><td>CIRCLE 15,60</td></tr></tbody></table>
+<div class="cad-demo"><b>함께 시범 보기 · 유인물 4번</b><p>폭 70인 다른 판에서 중심과 오른쪽 변의 거리는 얼마인가요?</p><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>구멍 중심 (52,12)</th><td>오른쪽 변의 x에서 중심 x를 뺀다</td><td>70−52=18 mm</td></tr></tbody></table><p><b>짝에게 묻기</b>　학생이 잰 16 mm는 어느 두 점 사이의 값일까요?</p></div>
+<div class="cad-test" id="quick-5" data-week="5"><b>5주 확인 연습</b><p>(18,12)와 (53,12) 두 구멍의 중심 거리는?</p><div class="cad-buttons"><button type="button">35 mm</button><button type="button">41 mm</button></div><p role="status" aria-live="polite"></p></div>
+<p>유인물 7번을 파일 과제 5번 구멍 위치와 거리 검산에 옮기세요. 유인물을 모아 두세요.</p><div class="cad-buttons"><a href="#assignment">파일 과제</a><a href="#slides">설명으로</a></div></div>
+<div id="cad-w6" hidden>
+<span class="cad-label">모듈 1 · 6주 · 11~12차시</span>
+<h3>수정한 2차원 부품도</h3>
+<div class="cad-buttons"><a href="handout/w06.html">6주 유인물</a><a download href="files/SP-60-start.dxf">SP-60 시작 도면 받기</a><a href="handout/m1-plus.html">보충지 1</a><a href="#quick-6">6주 연습</a></div>
+<p>새 이름으로 사본을 저장하세요. 도면 한 단위는 1 mm입니다. GUIDE의 왼쪽 아래 십자가 원점입니다. OUTLINE에 윤곽과 원, CENTER에 중심선, DIM에 치수를 두고 GUIDE를 꺼서 확인하세요.</p><p><a href="https://hongyul67-cpu.github.io/autocad-master/index.html?board=45">전자칠판 45장 열기</a> 연속 · 기준선 · 빠른 치수</p>
+<p class="hd-cap">자료 6 · SP-60 인계 메모 · 기준도는 높이 50, 오른쪽 위 모따기 15×15, 단위 mm</p><table><thead><tr><th>항목</th><th>짝이 발견한 기록</th><th>도면 요구</th></tr></thead><tbody><tr><th>모따기</th><td>C(80,35)에서 @-15,-15</td><td>윗변까지 왼쪽으로 15</td></tr><tr><th>둘째 구멍</th><td>중심 (15,60)</td><td>첫 중심 (15,15) 오른쪽 45</td></tr><tr><th>왼쪽 십자</th><td>중심선 층을 꺼도 남음</td><td>양쪽 십자는 함께 숨겨짐</td></tr></tbody></table>
+<div class="cad-demo"><b>함께 시범 보기 · 유인물 4번</b><p>다른 도면의 지시를 구체화해 보세요.</p><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>기준 높이 40, 현재 34</th><td>값과 확인 위치를 함께 적는다</td><td>윗변을 6 올리고 왼쪽 높이 40 재측정</td></tr></tbody></table><p><b>짝에게 묻기</b>　짝이 현재 입력의 계산은 맞게 했어도 설계와 다를 수 있나요?</p></div>
+<div class="cad-test" id="quick-6" data-week="6"><b>6주 확인 연습</b><p>짝은 높이 36을 재고 나는 40을 썼습니다. 우선 할 일은?</p><div class="cad-buttons"><button type="button">같은 버전과 기준 모서리인지 확인</button><button type="button">두 값의 평균으로 통일</button></div><p role="status" aria-live="polite"></p></div>
+<p>유인물 7번을 파일 과제 6번 짝 검산 후 최종 수정에 옮기세요. 기록을 모아 답안 파일을 제출하세요.</p><div class="cad-buttons"><a href="#assignment">파일 과제</a><a href="#slides">설명으로</a></div></div></section>
 
-<section id="worksheet"><h2>좌표와 도면층 학습지</h2><p class="paper">컴퓨터 지원 설계 1~3차시 · 1~6주　반 ______　번호 ______　이름 ____________</p>
+<section id="worksheet"><h2>좌표와 도면층 학습지</h2><p class="paper">컴퓨터 지원 설계 1~12차시 · 1~6주　반 ______　번호 ______　이름 ____________</p>
 <div class="case"><p><b>센서 고정판 SP-60</b>　두께 3 mm 판. 아래 모서리 80 mm, 왼쪽 모서리 50 mm, 오른쪽 모서리 35 mm, 오른쪽 위 모서리는 가로·세로 15 mm씩 비스듬히 잘림. Ø8 구멍 2개: 왼쪽 구멍은 왼쪽·아래 모서리에서 15 mm, 두 구멍은 같은 높이에 중심 간격 45 mm. 원점은 왼쪽 아래 꼭짓점.</p>
 <div class="pair"><figure><svg id="wsPart" viewBox="0 0 330 220" role="img" aria-label="센서 고정판 SP-60 부품도. 80 by 50 판의 오른쪽 위 모서리가 15 mm 잘렸고 같은 높이의 Ø8 구멍 두 개가 있다"></svg><figcaption>부품도(치수 단위 mm)</figcaption></figure><figure><svg id="wsDraft" viewBox="0 0 330 220" role="img" aria-label="신입 작업자가 명령 기록대로 그린 초안. 윤곽 위쪽이 낮게 닫히고 한 구멍이 판 위쪽 밖에 있으며 중심선 일부가 실선이다"></svg><figcaption>신입 작업자 초안(아래 기록대로 그림)</figcaption></figure></div>
 <table><thead><tr><th>신입 작업자 명령 기록</th><th>들어간 도면층</th></tr></thead><tbody><tr><td class="mono">LINE 0,0 → @80,0 → @0,35 → @-15,-15 → @-65,0 → C</td><td>외형선</td></tr><tr><td class="mono">CIRCLE 15,15 지름 8 · CIRCLE 15,60 지름 8</td><td>외형선</td></tr><tr><td>두 구멍의 가로·세로 중심선</td><td>첫째 원(15,15): 외형선 · 둘째 원: 중심선</td></tr><tr><td>치수 80 · 50 · 45</td><td>치수</td></tr></tbody></table></div>
@@ -46,7 +116,7 @@ C</textarea></label><div class="controls"><button type="button" id="cmdRun">그�
 <div class="task-row"><b>6. 짝 검산 후 최종 수정</b><p>짝이 도면 치수만 보고 다시 계산한 결과와 내 좌표를 대조하고, 다른 작업자가 그대로 고칠 수 있게 수정 지시를 쓰세요.</p><div class="write"></div><div class="write"></div></div>
 <button id="print" type="button">빈 학습지 A4 인쇄</button></section>
 
-<section id="assignment"><h2>개인 파일 과제 · 좌표와 도면층 원본 도면</h2><p><a href="#worksheet">SP-60 부품도와 명령 기록 다시 보기</a></p>
+<section id="assignment"><h2>개인 파일 과제 · 좌표와 도면층 원본 도면</h2><div class="cad-guide"><b>유인물 7번을 옮길 칸</b><br><a href="handout/w01.html">1주 → 1번</a> · <a href="handout/w02.html">2주 → 2번</a> · <a href="handout/w03.html">3주 → 3번</a> · <a href="handout/w04.html">4주 → 4번</a> · <a href="handout/w05.html">5주 → 5번</a> · <a href="handout/w06.html">6주 → 6번</a><br>중간 주에는 원본과 유인물을 보관하세요. 6주에 기록을 모아 답안 파일을 냅니다.</div><p><a href="#worksheet">SP-60 부품도와 명령 기록 다시 보기</a></p>
 <form id="answer"><div class="identity"><label>반<input name="cls" maxlength="40" required></label><label>번호<input name="num" maxlength="20" required></label><label>이름<input name="student" maxlength="40" required></label></div>
 <label>원점과 좌표 목록<textarea name="origin" placeholder="원점을 왼쪽 아래 꼭짓점으로 정한 이유와 외곽 꼭짓점 5개, 구멍 중심 2개의 절대 좌표를 적으세요." maxlength="600" required></textarea></label>
 <label>외곽 명령 기록 검산<textarea name="lines" placeholder="LINE 기록을 한 줄씩 따라가 끝점 좌표를 적고, 틀린 줄과 고친 입력을 적으세요." maxlength="600" required></textarea></label>
@@ -174,4 +244,4 @@ form.onsubmit=e=>{
   document.querySelector('#status').textContent='답안 파일을 내려받았습니다. 제출할 곳에 전달하세요.';
 };
 </script><script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
-</body></html>
+<script type="application/json" id="cadWeeks">{"1": {"quiz": ["같은 구멍을 왼쪽에서 24, 아래에서 16으로 쟀습니다. 왼쪽 아래 원점의 좌표는?", "(24,16)", "(16,24)", "x는 가로 24, y는 세로 16입니다.", 0]}, "2": {"quiz": ["(32,8)에서 @-7,3으로 이동한 끝점은?", "(25,5)", "(25,11)", "32−7=25, 8+3=11입니다.", 1]}, "3": {"quiz": ["닫힌 윤곽에서 선 하나를 옮기자 같은 선이 남았습니다. 먼저 볼 곳은?", "도면 용지 크기", "겹친 선", "실행 취소 후 겹친 객체를 선택해 개수를 확인합니다.", 1]}, "4": {"quiz": ["치수 층을 껐더니 원 하나도 사라졌습니다. 먼저 무엇을 하나요?", "같은 자리에 새 원 그리기", "층을 켜고 해당 원의 도면층 조회", "기존 객체가 다른 층에 있을 수 있습니다.", 1]}, "5": {"quiz": ["(18,12)와 (53,12) 두 구멍의 중심 거리는?", "35 mm", "41 mm", "같은 높이입니다. 53−18=35 mm입니다.", 0]}, "6": {"quiz": ["짝은 높이 36을 재고 나는 40을 썼습니다. 우선 할 일은?", "같은 버전과 기준 모서리인지 확인", "두 값의 평균으로 통일", "측정 조건을 맞추고 도면에서 요구한 위치를 다시 잽니다.", 0]}}</script><script src="cad-weeks.js"></script><script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body></html>

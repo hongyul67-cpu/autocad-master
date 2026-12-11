@@ -702,6 +702,9 @@ function renderBoard(v){
   btn.onclick = openBoard;
   v.appendChild(btn);
 }
+window.addEventListener('load', function(){
+  if (/^[1-9][0-9]?$/.test(new URLSearchParams(location.search).get('board') || '')) openBoard();
+});
 function openBoard(){
   var ALL = SLIDES(), U = arr('UNITS');
   var menu = U.map(function(u){
@@ -711,6 +714,12 @@ function openBoard(){
   menu.push({ icon:'📚', wide:true, title:'전체 이어서 (' + ALL.length + '장)', desc:'처음부터 끝까지 이어서.',
               run:{ kind:'lesson', deck:ALL } });
   menu.push({ icon:'⬜', wide:true, title:'빈 칠판', desc:'슬라이드 없이 판서만.', run:{ kind:'blank' } });
+  const cadNo = Number(new URLSearchParams(location.search).get('board'));
+  if (Number.isInteger(cadNo) && cadNo >= 1 && cadNo <= ALL.length) {
+    const original = ALL[cadNo-1];
+    const here = Object.assign({}, original, {u:(original.u || '').replace(/ · [0-9~∼–-]+주$/, '') + ' · 칠판 '+cadNo+'장'});
+    menu.unshift({ icon:'📌',wide:true,title:'이번 주 칠판 · '+cadNo+'장',desc:here.t,run:{kind:'lesson',deck:[here]} });
+  }
   BoardPro.open({
     title:'📽️ 오토캐드 · 수업 슬라이드',
     sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.',
@@ -738,5 +747,5 @@ document.addEventListener('DOMContentLoaded', function(){
 <script src="https://hongyul67-cpu.github.io/links/reset.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/backbar.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
-</body>
+<script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script></body>
 </html>
