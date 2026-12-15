@@ -118,7 +118,7 @@ var GAMES = [];
     { d: '블록 원본을 고치는 편집기 열기', k: ['BE'], en: 'BEDIT', ko: '블록 편집기', u: 'Ⅴ' },
     { d: '본보기 객체의 색·도면층·글자 크기를 다른 객체에 덮어쓰기(스포이드)', k: ['MA'], en: 'MATCHPROP', ko: '특성 일치', u: 'Ⅵ' },
     { d: '외부 참조 팔레트(참조 파일 목록과 상태) 열기', k: ['ER', 'XR'], en: 'XREF', ko: '외부 참조', u: 'Ⅷ' },
-    { d: '두 점 사이 거리만 간단히 재기', k: ['DI'], en: 'DIST', ko: '거리', u: 'Ⅳ' },
+    { d: '두 점 사이 거리와 각도·좌표 차 확인', k: ['DI'], en: 'DIST', ko: '거리', u: 'Ⅳ' },
     { d: '선을 N 개로 똑같이 나누는 자리에 점 찍기', k: ['DIV'], en: 'DIVIDE', ko: '등분할', u: 'Ⅶ' },
     { d: '정한 길이마다 선 위에 점 찍기', k: ['ME'], en: 'MEASURE', ko: '길이 분할', u: 'Ⅶ' },
     { d: '선의 두 점 사이를 잘라 없애기(경계선 없이)', k: ['BR'], en: 'BREAK', ko: '끊기', u: 'Ⅶ' },
@@ -174,7 +174,7 @@ var GAMES = [];
       function check(val, timeout) {
         if (answered) return;           /* 채점 1회 */
         answered = true; clearInterval(tick);
-        var q = list[i], v = norm(val), good = val != null && (q.k.indexOf(v) >= 0 || v === q.en);
+        var q = list[i], v = norm(val), good = val != null && (q.k.indexOf(v) >= 0 || v === q.en || (q.en === 'DTEXT' && v === 'TEXT') || (q.en === 'XREF' && v === 'EXTERNALREFERENCES'));
         inp.disabled = true; card.querySelector('.go').disabled = card.querySelector('.pass').disabled = true;
         var keys = q.k.map(function (k) { return '<span class="gm-key">' + k + '</span>'; }).join(' 또는 ');
         var name = q.en + ' · ' + q.ko + ' <span class="muted">(' + q.u + '단원)</span>';
@@ -233,13 +233,13 @@ var GAMES = [];
       ['CO', '그 원을 오른쪽으로 20 복사(장공 다른 끝)'],
       ['L', '두 원의 위쪽 끝끼리, 아래쪽 끝끼리 선 두 줄 긋기'],
       ['TR', '두 원의 안쪽 반원을 잘라 내 장공 완성']],
-      why: '선 두 줄은 두 원의 끝점을 잡아야 하고, 안쪽 반원은 그 선이 경계가 되어야 TRIM 으로 잘립니다.' },
+      why: '선 두 줄은 두 원의 위·아래 사분점을 잡아야 하고, 안쪽 반원은 그 선이 경계가 되어야 TRIM 으로 잘립니다.' },
     { part: '볼트 구멍 블록으로 베이스 판 고치기', steps: [
-      ['C', 'Ø9 구멍과 십자 중심선 그리기'],
+      ['C · L', 'Ø9 구멍과 십자 중심선 그리기'],
       ['B', '구멍 중심을 기준점으로 「볼트구멍_M8」 블록 정의'],
       ['I', '판의 구멍 자리마다 블록 넣기'],
       ['BE', '블록 편집기에서 원을 Ø11 로 고치기'],
-      ['BS → BC', '저장하고 닫기 — 넣은 구멍 전부가 한꺼번에 바뀜']],
+      ['BSAVE → BCLOSE', '저장하고 닫기 — 넣은 구멍 전부가 한꺼번에 바뀜']],
       why: '블록은 묶을 객체가 있어야 만들고, 넣은 다음에야 원본을 고쳐 「모두 바뀜」을 쓸 수 있습니다.' },
     { part: '계단 축(2단) 옆모습 치수', steps: [
       ['LA', '외형선·중심선·치수 도면층부터 만들기'],
@@ -252,8 +252,8 @@ var GAMES = [];
       ['L', '단면 외곽을 선으로 그리고 C 로 닫기'],
       ['H', '잘린 면 안쪽을 클릭해 ANSI31 빗금'],
       ['DLI', '외곽에 길이 치수 넣기'],
-      ['HB', '해치를 맨 뒤로 보내 치수 글자가 보이게']],
-      why: '해치는 닫힌 외곽이 있어야 들어가고, 해치 밑에 깔린 치수를 살리는 HB 는 치수가 생긴 뒤에야 쓸모가 있습니다.' },
+      ['HATCHTOBACK', '해치를 맨 뒤로 보내 치수 글자가 보이게']],
+      why: '해치는 닫힌 외곽이 있어야 들어가고, 해치 밑에 깔린 치수를 살리는 HATCHTOBACK 는 치수가 생긴 뒤에야 쓸모가 있습니다.' },
     { part: '부품도 PDF 출력(플롯 창 칸 순서)', steps: [
       ['프린터', 'DWG To PDF.pc3 고르기'],
       ['용지', 'ISO A3 고르기'],
@@ -289,7 +289,7 @@ var GAMES = [];
           '<div class="gm-top"><span>부품 ' + (pi + 1) + ' / ' + list.length + '</span><span class="sp">제자리 ' + goodSlots + ' / ' + totalSlots + '</span></div>' +
           '<div class="progress"><i style="width:' + (pi / list.length * 100) + '%"></i></div>' +
           '<div class="gm-task">🔩 ' + api.esc(P.part) + '</div>' +
-          '<div class="muted" style="font-size:13.5px">아래 카드를 <b>하는 차례대로</b> 누르세요. 놓은 칸을 다시 누르면 뺄 수 있습니다. 다 놓으면 「채점」 — 한 번만 채점합니다.</div>' +
+          '<div class="muted" style="font-size:13.5px">아래 카드를 <b>수업 예시 순서</b>로 누르세요. 도형 완성 → 치수 → 표시 정리 → 출력 순서입니다. 놓은 칸을 다시 누르면 뺄 수 있습니다. 다 놓으면 「채점」 — 한 번만 채점합니다.</div>' +
           '<div class="gm-slots"></div><div class="gm-pool"></div>' +
           '<div class="row" style="margin-top:12px"><button class="btn btn-primary grade" disabled>채점</button></div><div class="gm-res"></div>';
         var slots = card.querySelector('.gm-slots'), pool = card.querySelector('.gm-pool');
@@ -327,7 +327,7 @@ var GAMES = [];
           var right = P.steps.map(function (st2, k2) { return (k2 + 1) + '. ' + st2[0] + ' — ' + st2[1]; });
           var res = card.querySelector('.gm-res');
           res.innerHTML = (g === n ? '<span class="ok">✅ 완벽한 순서!</span>' : '<span class="no">제자리 ' + g + ' / ' + n + '</span>') +
-            '<div class="explain" style="margin-top:8px"><b>맞는 순서</b><br>' + right.map(api.esc).join('<br>') + '<br><br>' + api.esc(P.why) + '</div>';
+            '<div class="explain" style="margin-top:8px"><b>수업 예시 순서</b><br>' + right.map(api.esc).join('<br>') + '<br><br>' + api.esc(P.why) + '</div>';
           if (g === n) fxOk(api, card.querySelector('.gm-task')); else {
             fxNo(api, card.querySelector('.gm-task'));
             var mine = placed.map(function (k3) { return P.steps[k3][0]; }).join(' → ');
@@ -356,9 +356,9 @@ var GAMES = [];
     { id: 'iso', ic: '🎯', name: '분리', cmd: 'LAYISO' }
   ];
   var SCN = [
-    { a: 'off', s: '지금 그리고 있는 <b>현재 도면층</b>(외형선)을 잠깐 안 보이게 하고 싶다. 다른 방법은 「현재 도면층이라 안 된다」고 나온다.',
+    { a: 'off', s: '지금 그리고 있는 <b>현재 도면층</b>(외형선)을 잠깐 안 보이게 하고 싶다. 다른 도면층은 건드리지 않고 지금 도면층도 유지한다.',
       ex: '현재 도면층은 동결할 수 없습니다. 잠깐 숨기기만 할 때는 끄기 — 현재 도면층도 끌 수 있습니다.' },
-    { a: 'off', s: '경계(BO)를 잡는 동안 <b>치수 도면층 하나만</b> 1~2분 숨겼다가 바로 다시 보이게 할 것이다. 도면이 가벼워질 필요는 없다.',
+    { a: 'off', s: '경계(BO)를 잡는 동안 <b>치수 도면층 하나만</b> 1~2분 숨겼다가 바로 다시 보이게 할 것이다. 재생성 대상에는 남겨 두며 동결하지 않는다.',
       ex: '잠깐만 숨길 도면층 하나 — 끄기면 충분합니다. 동결은 오래 안 쓸 때 계산에서 빼려는 것, 분리는 나머지를 다 숨기는 것입니다.' },
     { a: 'off', s: '도면층 특성 관리자에서 <b>전구</b> 아이콘을 눌러 한 것과 같은 일을, 화면의 객체를 클릭해서 하고 싶다.',
       ex: '전구 = 켜기/끄기입니다. 객체를 클릭해 그 도면층을 끄는 명령이 LAYOFF 입니다.' },
@@ -369,13 +369,13 @@ var GAMES = [];
     { a: 'frz', s: '도면층 특성 관리자에서 <b>해(눈꽃)</b> 아이콘을 눌러 한 것과 같은 일을, 화면의 객체를 클릭해서 하고 싶다.',
       ex: '해 ↔ 눈꽃 = 해동/동결입니다. 객체를 클릭해 그 도면층을 동결하는 명령이 LAYFRZ 입니다.' },
     { a: 'lck', s: '중심선은 <b>보면서 객체 스냅으로 잡아야</b> 하지만, 실수로 옮기거나 지우지는 않게 하고 싶다.',
-      ex: '잠금은 보이고 객체 스냅도 잡히지만 고칠 수 없습니다. 끄기·동결·분리는 안 보이게 됩니다.' },
+      ex: '잠금은 보이고 객체 스냅도 잡히지만 고칠 수 없습니다. 끄기·동결은 숨기고, 분리는 나머지 도면층의 상태를 바꿉니다.' },
     { a: 'lck', s: '표제란을 <b>화면에 그대로 둔 채</b>, 외형선만 걸치기로 STRETCH 할 때 표제란이 같이 움직이지 않게 하고 싶다.',
       ex: '잠긴 도면층의 객체는 걸치기로 함께 골라도 움직이지 않습니다. 보이는 채로 지키려면 잠금입니다.' },
     { a: 'lck', s: '<b>흐리게 보이더라도</b> 괜찮으니 보이는 채로 두고, 손댈 수만 없게 하고 싶다.',
       ex: '잠금 = 보이지만(흐리게) 못 고침. 나중에 LAYULK 로 풉니다.' },
     { a: 'iso', s: '조립도에서 <b>볼트 도면층 하나만 남기고 나머지를 한꺼번에</b> 숨겨 볼트 개수를 센 뒤 원래대로 되돌리고 싶다.',
-      ex: '분리는 고른 객체의 도면층만 남기고 나머지를 한꺼번에 끄거나 흐리게 합니다. 다 보면 LAYUNISO 로 직전 상태로 돌아갑니다.' },
+      ex: '분리(LAYISO)는 설정에 따라 고른 객체의 도면층만 남기고 나머지를 한꺼번에 끄거나 흐리게 합니다. 다 보면 LAYUNISO 로 직전 상태로 돌아갑니다.' },
     { a: 'iso', s: '센서 도면층 하나만 놓고 작업하고 싶다. 다른 도면층 스무 개를 <b>하나씩 끄기는 너무 번거롭다</b>.',
       ex: '하나씩 LAYOFF 하는 대신 분리 한 번 — 남길 도면층의 객체만 고르면 됩니다.' },
     { a: 'iso', s: '화면의 객체 하나를 클릭해 <b>그 도면층만 보이게</b> 하고, 다 보고 나면 명령 한 번으로 직전 상태로 돌리고 싶다.',

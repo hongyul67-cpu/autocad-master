@@ -30,7 +30,7 @@
        part  : '베이스 판',                         // 부품 이름(짧게)
        goal  : '무엇을 그리나 한두 문장. 시작점(보통 0,0)을 꼭 밝힌다.',
        uses  : ['REC','O','F'],                     // 쓰는 명령(단축키) — 화면 「쓰는 명령」 칩
-       target: [                                    // 정답 도형 — 채점 기준(순서·방향 무관, 허용오차 0.01)
+       target: [                                    // 정답 도형 — 채점 기준(순서·방향 무관, 오차 0.01 mm 미만 · 겹친 선은 감점)
          {t:'rect', a:[0,0], b:[80,50]},            //   사각형 = 선 4개로 풀어 비교
          {t:'line', a:[0,0], b:[10,0]},
          {t:'circle', c:[8,8], r:3},
@@ -285,7 +285,7 @@ window.SIM = window.SIM || {};
         else arcs.push({ c: add(q.c, off), r: q.r, a0: q.a0, sw: q.sw });
       });
     });
-    /* 한 직선 위에서 이어지거나 겹친 선 조각은 하나로 */
+    /* 이어서 그린 직선은 하나로 보되, 겹쳐 그린 구간은 여분으로 남긴다 */
     var groups = [];
     lines.forEach(function (s) {
       var d = unit(sub(s[1], s[0]));
@@ -301,7 +301,10 @@ window.SIM = window.SIM || {};
       g.iv.sort(function (a, b) { return a[0] - b[0]; });
       var cur = null;
       g.iv.forEach(function (iv) {
-        if (cur && iv[0] <= cur[1] + TOL / 2) cur[1] = Math.max(cur[1], iv[1]);
+        if (cur && iv[0] <= cur[1] + TOL / 2) {
+          if (iv[0] < cur[1] - TOL) merged.push([g, [iv[0], Math.min(iv[1], cur[1])]]);
+          cur[1] = Math.max(cur[1], iv[1]);
+        }
         else { if (cur) merged.push([g, cur]); cur = iv.slice(); }
       });
       if (cur) merged.push([g, cur]);
@@ -334,7 +337,8 @@ window.SIM = window.SIM || {};
     var bt = bboxOf(target.map(function (s) { return s; })), bd = bboxOf(drawn);
     if (bt && bd && drawn.length) {
       var b = run([bt[0] - bd[0], bt[1] - bd[1]]);
-      if (b.ok.length > a.ok.length) best = b;
+      // 원점이 정해진 과제다. 평행 이동은 진단에만 쓰고 실제 좌표로 채점한다.
+      if (b.ok.length > a.ok.length) best.off = b.off;
     }
     best.score = Math.max(0, Math.round(100 * best.ok.length / Math.max(1, best.total)) - 5 * best.extra.length);
     return best;
@@ -418,7 +422,7 @@ window.SIM = window.SIM || {};
       '<div class="hint"></div></div>' +
       '<div class="card sim-res"></div>' +
       '<div class="sim-main">' +
-      '<div class="card sim-tgt"><div class="lbl">🎯 목표 도면</div><canvas class="tgtc"></canvas><div class="note">치수 단위 mm · 채점은 모양과 위치(허용오차 0.01)</div></div>' +
+      '<div class="card sim-tgt"><div class="lbl">🎯 목표 도면</div><canvas class="tgtc"></canvas><div class="note">치수 단위 mm · 채점은 모양과 위치(오차 0.01 mm 미만 · 겹친 선은 감점)</div></div>' +
       '<div><div class="sim-cad"><canvas class="cadc"></canvas><div class="sim-cap"></div>' +
       '<div class="sim-zoom"><button data-z="in" title="확대">＋</button><button data-z="out" title="축소">－</button><button data-z="ext" title="ZOOM 범위">범위</button></div></div>' +
       '<div class="sim-stat"><span class="xy">0, 0</span><button data-t="osnap" title="객체 스냅 (F3)">F3 스냅</button><button data-t="ortho" title="직교 (F8)">F8 직교</button>' +
@@ -1457,7 +1461,7 @@ window.SIM = window.SIM || {};
       (st[2] ? '✅' : '▫️') + ' ' + Math.floor(sec / 60) + '분 ' + sec % 60 + '초(기준 ' + Math.round(m.par.sec / 60 * 10) / 10 + '분)</div></div>' +
       '<div class="leg">도면창 색: <i style="background:#3fb950"></i>맞은 도형 ' + g.ok.length + '/' + g.total + '<i style="background:#ff5f56"></i>빠진 도형 ' + g.miss.length + '<i style="background:#f0883e"></i>남는 도형 ' + g.extra.length + (g.extra.length ? ' (하나에 −5점)' : '') + '</div>' +
       (g.miss.length ? '<div><b>빠진 것</b><ul>' + g.miss.slice(0, 8).map(function (s) { return '<li>' + esc(describe(s)) + '</li>'; }).join('') + (g.miss.length > 8 ? '<li>…</li>' : '') + '</ul></div>' : '') +
-      (g.off && (g.off[0] || g.off[1]) ? '<div style="font-size:13px;color:#a15c00;margin-top:4px">※ 그린 위치가 목표와 달라서 왼쪽 아래 모서리를 맞춰 놓고 비교했습니다. 다음엔 시작점을 목표 그대로(예: 0,0) 잡아 보세요.</div>' : '') +
+      (g.off && (g.off[0] || g.off[1]) ? '<div style="font-size:13px;color:#a15c00;margin-top:4px">※ 도형의 전체 위치가 다릅니다. 지정된 좌표를 기준으로 채점했습니다. 다음엔 시작점을 목표 그대로(예: 0,0) 잡아 보세요.</div>' : '') +
       (m.tip ? '<div style="margin-top:8px;font-size:14px">💡 ' + esc(m.tip) + '</div>' : '') +
       '<div class="sim-btns" style="margin-top:10px"><button class="b" data-r="again">✍️ 새로 그리기</button>' + (nextM ? '<button class="b" data-r="next">다음 미션 →</button>' : '') + '</div>' +
       '<div class="subA" style="margin-top:10px"></div><div class="rankBox" style="margin-top:8px"></div>';

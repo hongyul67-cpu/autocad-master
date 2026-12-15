@@ -471,19 +471,19 @@ var FIG2 = (function () {
     } },
 
   /* ─────────── Ⅻ. 이럴 땐 이렇게 ─────────── */
-  l2_versions: { cap: '높은 버전에서 저장한 도면은 낮은 버전에서 못 연다 — 줄 때는 낮은 버전으로 저장',
+  l2_versions: { cap: '프로그램과 파일 형식 구분 · AutoCAD 2018~2027은 모두 2018 DWG 형식을 사용',
     draw: function () {
-      var o = F.box(20, 44, 150, 44, { fill: C.paper, label: '2027 형식 dwg', size: 14 }) +
+      var o = F.box(20, 44, 150, 44, { fill: C.paper, label: '2018 형식 dwg', size: 14 }) +
         F.arrow(176, 66, 300, 66, { c: C.red, w: 2 }) + F.t(238, 50, '✗ 못 엶', { size: 14, a: 'm', c: C.red, b: 1 }) +
-        F.box(306, 44, 154, 44, { fill: C.grayL, label: '2018 오토캐드', size: 14 });
+        F.box(306, 44, 154, 44, { fill: C.grayL, label: '2017 오토캐드', size: 14 });
       o += F.box(20, 124, 150, 44, { fill: C.paper, label: '2018 형식 dwg', size: 14 }) +
         F.arrow(176, 146, 300, 146, { c: C.green, w: 2 }) + F.t(238, 130, '✓ 엶', { size: 14, a: 'm', c: C.green, b: 1 }) +
         F.box(306, 124, 154, 44, { fill: C.grayL, label: '2027 오토캐드', size: 14 });
-      o += F.t(240, 200, '낮은 쪽에 줄 때 → 낮은 버전으로 저장 · DWGCONVERT', { size: 14, a: 'm', c: C.blue, b: 1 });
+      o += F.t(240, 200, '2017에 보낼 때 → 2013 DWG 형식 사본 저장', { size: 14, a: 'm', c: C.blue, b: 1 });
       return F.svg(480, 220, o);
     } },
 
-  l2_recover: { cap: '자동 저장(.sv$) · 백업(.bak) 파일은 확장자만 .dwg 로 바꾸면 열린다 (파일 이름은 예시)',
+  l2_recover: { cap: '자동 저장(.sv$) · 백업(.bak) 파일은 복사한 뒤 사본을 .dwg로 변경 (파일 이름은 예시)',
     draw: function () {
       function row(y, a, b, note) {
         return F.box(20, y, 160, 44, { fill: C.orangeL, c: C.orange, label: a, size: 14 }) +
