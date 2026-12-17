@@ -117,7 +117,7 @@ var GAMES = [];
     { d: '만들어 둔 블록을 도면에 넣기(블록 팔레트)', k: ['I'], en: 'INSERT', ko: '삽입', u: 'Ⅳ' },
     { d: '블록 원본을 고치는 편집기 열기', k: ['BE'], en: 'BEDIT', ko: '블록 편집기', u: 'Ⅴ' },
     { d: '본보기 객체의 색·도면층·글자 크기를 다른 객체에 덮어쓰기(스포이드)', k: ['MA'], en: 'MATCHPROP', ko: '특성 일치', u: 'Ⅵ' },
-    { d: '외부 참조 팔레트(참조 파일 목록과 상태) 열기', k: ['ER', 'XR'], en: 'XREF', ko: '외부 참조', u: 'Ⅷ' },
+    { d: '외부 참조 팔레트(참조 파일 목록과 상태) 열기', k: ['ER', 'XR', 'IM'], en: 'XREF', ko: '외부 참조', u: 'Ⅷ' },
     { d: '두 점 사이 거리와 각도·좌표 차 확인', k: ['DI'], en: 'DIST', ko: '거리', u: 'Ⅳ' },
     { d: '선을 N 개로 똑같이 나누는 자리에 점 찍기', k: ['DIV'], en: 'DIVIDE', ko: '등분할', u: 'Ⅶ' },
     { d: '정한 길이마다 선 위에 점 찍기', k: ['ME'], en: 'MEASURE', ko: '길이 분할', u: 'Ⅶ' },
@@ -174,22 +174,25 @@ var GAMES = [];
       function check(val, timeout) {
         if (answered) return;           /* 채점 1회 */
         answered = true; clearInterval(tick);
-        var q = list[i], v = norm(val), good = val != null && (q.k.indexOf(v) >= 0 || v === q.en || (q.en === 'DTEXT' && v === 'TEXT') || (q.en === 'XREF' && v === 'EXTERNALREFERENCES'));
+        var q = list[i], v = norm(val), good = val != null && (q.k.indexOf(v) >= 0 || v === q.en || (q.en === 'DTEXT' && v === 'TEXT') || (q.en === 'XREF' && (v === 'EXTERNALREFERENCES' || v === 'IMAGE')));
         inp.disabled = true; card.querySelector('.go').disabled = card.querySelector('.pass').disabled = true;
         var keys = q.k.map(function (k) { return '<span class="gm-key">' + k + '</span>'; }).join(' 또는 ');
         var name = q.en + ' · ' + q.ko + ' <span class="muted">(' + q.u + '단원)</span>';
-        if (good) {
+        var palette = q.en === 'XREF';
+          var pairs = 'ER → EXTERNALREFERENCES, XR → XREF, IM → IMAGE';
+          var detail = palette ? '<div style="overflow-wrap:anywhere">' + pairs + '</div>세 명령 모두 외부 참조 팔레트를 엽니다.' : keys + ' = ' + name;
+          if (good) {
           ok++; combo++; best = Math.max(best, combo);
-          res.innerHTML = '<span class="ok">✅ 맞았습니다!</span> ' + keys + ' = ' + name +
+          res.innerHTML = '<span class="ok">✅ 맞았습니다!</span> ' + detail +
             (v === q.en && q.k.indexOf(v) < 0 ? '<div class="muted" style="margin-top:4px">명령 이름 전체도 되지만, 단축키로 치면 더 빠릅니다.</div>' : '');
           fxOk(api, card.querySelector('.gm-task'));
         } else {
           combo = 0;
           var mine = timeout ? '(시간 초과)' : (val == null || !v ? '(모르겠어요)' : v);
-          res.innerHTML = '<span class="no">' + (timeout ? '⏰ 시간 초과' : '❌ 아쉬워요') + '</span> — 정답은 ' + keys + ' = ' + name;
+          res.innerHTML = '<span class="no">' + (timeout ? '⏰ 시간 초과' : '❌ 아쉬워요') + '</span> — 정답은 ' + detail;
           fxNo(api, card.querySelector('.gm-task'));
           var plain = q.d.replace(/<[^>]+>/g, '');
-          var w = { unit: UNIT_TAG.short, q: '이 일을 하는 명령의 단축키는? — ' + plain, mine: mine, right: q.k.join(' 또는 ') + ' (' + q.en + ' · ' + q.ko + ')', ex: q.u + '단원 배우기 카드에서 다시 보세요.' };
+          var w = { unit: UNIT_TAG.short, q: '이 일을 하는 명령의 단축키는? — ' + plain, mine: mine, right: palette ? pairs : q.k.join(' 또는 ') + ' (' + q.en + ' · ' + q.ko + ')', ex: palette ? '세 명령 모두 외부 참조 팔레트를 엽니다.' : q.u + '단원 배우기 카드에서 다시 보세요.' };
           wrong.push(plain + ' → ' + q.k.join('/')); cards.push(w); api.pushWrong(w);
         }
         card.querySelector('.okn').textContent = ok;
